@@ -1,4 +1,3 @@
-from dataclasses import FrozenInstanceError
 from decimal import Decimal
 import pytest
 from core.models.position import Position

@@ -1,4 +1,3 @@
-from dataclasses import FrozenInstanceError
 from decimal import Decimal
 import pytest
 from config.enums import OrderSide
