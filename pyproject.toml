@@ -10,3 +10,6 @@ description = "Python Execution Engine"
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["brokers*", "config*", "core*", "protos*", "server*", "storage*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
