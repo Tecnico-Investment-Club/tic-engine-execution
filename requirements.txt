@@ -1,0 +1,8 @@
+alpaca-py==0.43.5
+grpcio==1.86.0
+grpcio-tools==1.86.0
+protobuf==7.36.2
+psycopg2-binary==2.9.12
+pydantic==2.13.4
+pydantic-settings==2.14.2
+pytest==9.2.0
