@@ -24,7 +24,8 @@ enum ExecutionStatus {
 
 message ExecutionError {
     string message = 1;
-    int32 code = 2;
+    string code = 2; //If we used an int, then we either used the google's built in "dict" for their errors or we would make 
+                     // an enum containing the errors, using a string we set our own,
 }
 
 message ExecutionResponse {
