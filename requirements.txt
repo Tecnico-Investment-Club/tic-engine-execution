@@ -1,6 +1,6 @@
 alpaca-py==0.43.5
 grpcio==1.86.1
-grpcio-tools==1.86.0
+grpcio-tools==1.86.1
 protobuf==7.36.2
 psycopg2-binary==2.9.12
 pydantic==2.13.4

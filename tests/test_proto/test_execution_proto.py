@@ -69,7 +69,7 @@ def test_bad_request_raises_in_dict():
     with pytest.raises(TypeError):
         request = execution_pb2.ExecutionRequest(
             strategy_id = "test_wrong_type",
-            order_id = "100",
+            order_id = 100,
             weights = {"BTC/USD":float(0.123456767676789000)}
         )
 
