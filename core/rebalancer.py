@@ -11,7 +11,7 @@ class Rebalancer():
     
 
     @staticmethod
-    def calculate_orders(portfolio:Portfolio,target_weigts:Weights,min_order_usd:Decimal)->list[Order]:
+    def calculate_orders(portfolio:Portfolio,target_weights:Weights,min_order_usd:Decimal)->list[Order]:
         total_capital = portfolio.cash
         for position in portfolio.positions.values():
             total_capital += position.market_value_usd
@@ -19,8 +19,10 @@ class Rebalancer():
         sell_list_close = []
         #in the case of the ones that we have but target does not, highest priority sell first, sell them all  
         for symbol in portfolio.positions.keys():
-            if symbol not in target_weigts.weights.keys() or target_weigts.weights[symbol] == 0: #short circuit, this wont ever crash
+            if symbol not in target_weights.weights.keys() or target_weights.weights[symbol] == 0: #short circuit, this wont ever crash
                 value_to_sell = portfolio.positions[symbol].market_value_usd
+                if value_to_sell <= 0:
+                    continue
                 sell_close_order = Order(
                         asset=symbol,
                         notional=Decimal(value_to_sell), #not sure of what to put here,could just put the total value to sell, maybe though it went againts the "sell" everything of close_position. maybe it will be dealt with seperatly...?
@@ -39,7 +41,7 @@ class Rebalancer():
         deltas_to_buy = []
         for symbol in portfolio.positions.keys():
             try:
-                target_percentage_of_this_symbol = target_weigts.weights[symbol]
+                target_percentage_of_this_symbol = target_weights.weights[symbol]
                 if target_percentage_of_this_symbol == 0:
                     continue #so it doesnt catch twice,its already covering this case in the first looph
             except KeyError:
@@ -78,11 +80,11 @@ class Rebalancer():
 
 
         #now lastly the ones that are in weights but not in current
-        for symbol in target_weigts.weights.keys():
+        for symbol in target_weights.weights.keys():
             if symbol in portfolio.positions.keys():
                 continue
 
-            delta_to_buy = target_weigts.weights[symbol] * total_capital
+            delta_to_buy = target_weights.weights[symbol] * total_capital
             if delta_to_buy <= 0 or delta_to_buy < min_order_usd:
                 continue
             buy_order = Order(
