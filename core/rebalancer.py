@@ -5,16 +5,13 @@ from core.models.position import Position
 from decimal import Decimal
 from config.enums import OrderSide
 
-MIN_ORDER_USD = Decimal("0.001") #this will of course come from another place, its done in the previous issue, but then we just figure out a way to put it in here
-                                #should be easy, maybe just pass it in as an arg to the Rebalancer
-
 class Rebalancer():
     def __init__(self):
        pass 
     
 
     @staticmethod
-    def rebalance(portfolio:Portfolio,target_weigts:Weights,min_order_usd:Decimal)->list[Order]:
+    def calculate_orders(portfolio:Portfolio,target_weigts:Weights,min_order_usd:Decimal)->list[Order]:
         total_capital = portfolio.cash
         for position in portfolio.positions.values():
             total_capital += position.market_value_usd
@@ -84,15 +81,17 @@ class Rebalancer():
         for symbol in target_weigts.weights.keys():
             if symbol in portfolio.positions.keys():
                 continue
-            
+
             delta_to_buy = target_weigts.weights[symbol] * total_capital
+            if delta_to_buy <= 0 or delta_to_buy < min_order_usd:
+                continue
             buy_order = Order(
                     asset=symbol,
                     notional=Decimal(delta_to_buy),
                     side=OrderSide.BUY
                     )
-            if buy_order.notional >= min_order_usd:
-                deltas_to_buy.append(buy_order)
+            deltas_to_buy.append(buy_order)
+
 
 
         final_list_orders = sell_list_close + deltas_to_sell + deltas_to_buy
