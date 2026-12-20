@@ -1,0 +1,37 @@
+syntax = "proto3";
+
+package execution;
+
+import "google/protobuf/timestamp.proto";
+
+service ExecutionService {
+  rpc ExecuteWeights (ExecutionRequest) returns (ExecutionResponse);
+}
+
+
+message ExecutionRequest {
+    string strategy_id = 1;
+    int64 order_id = 2;
+    map<string,string> weights = 3;
+    google.protobuf.Timestamp timestamp = 4;
+}
+
+enum ExecutionStatus {
+    EXECUTION_STATUS_NOT_DEFINED = 0;
+    EXECUTION_STATUS_ACCEPTED = 1;
+    EXECUTION_STATUS_REJECTED = 2;
+}
+
+message ExecutionError {
+    string message = 1;
+    string code = 2; //If we used an int, then we either used the google's built in "dict" for their errors or we would make 
+                     // an enum containing the errors, using a string we set our own,
+}
+
+message ExecutionResponse {
+    int64 order_id = 1;
+    ExecutionStatus status = 2;
+    ExecutionError error = 3;
+}
+
+
