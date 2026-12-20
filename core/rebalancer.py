@@ -9,11 +9,12 @@ MIN_ORDER_USD = Decimal("0.001") #this will of course come from another place, i
                                 #should be easy, maybe just pass it in as an arg to the Rebalancer
 
 class Rebalancer():
-    def __init__(self,min_order_usd):
-        self.min_order_usd = min_order_usd
-        
+    def __init__(self):
+       pass 
+    
 
-    def rebalance(self,portfolio:Portfolio,target_weigts:Weights)->list[Order]:
+    @staticmethod
+    def rebalance(portfolio:Portfolio,target_weigts:Weights,min_order_usd:Decimal)->list[Order]:
         total_capital = portfolio.cash
         for position in portfolio.positions.values():
             total_capital += position.market_value_usd
@@ -68,7 +69,7 @@ class Rebalancer():
                         )
 
                 #check for the min order
-                if sell_order.notional >= self.min_order_usd:
+                if sell_order.notional >= min_order_usd:
                     deltas_to_sell.append(sell_order)
 
             elif delta_in_value > 0:
@@ -78,7 +79,7 @@ class Rebalancer():
                         side=OrderSide.BUY
                         )
                 
-                if buy_order.notional >= self.min_order_usd:
+                if buy_order.notional >= min_order_usd:
                     deltas_to_buy.append(buy_order)
                     #still don't know what to do if the order has a delta bellow the threshould, do we just ignore it? and wait for the next "update" that the strategies send, and try to see if there the
                     #difference is big enough to pass the test?
@@ -95,7 +96,7 @@ class Rebalancer():
                     notional=Decimal(delta_to_buy),
                     side=OrderSide.BUY
                     )
-            if buy_order.notional >= self.min_order_usd:
+            if buy_order.notional >= min_order_usd:
                 deltas_to_buy.append(buy_order)
 
 
