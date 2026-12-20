@@ -18,7 +18,6 @@ class Order():
             raise TypeError(f"incorrect types, symbol expected str got {type(self.asset)}, notation expected Decimal , got {type(self.notional)}, side expected OrderSide got, type{type(self.side)}")
         #the order value shoudl be positive, if sell its represented by the side
         if not (self.notional.is_finite() and self.notional > 0):
-            if self.close_position == False:
                 raise ValueError(f"incorrect value for notational, must be finife and greater than zero , got {self.notional} and of type {type(self.notional)}")
         if self.asset == "":
             raise ValueError(f"assset cant be an empty string")
