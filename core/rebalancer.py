@@ -50,14 +50,9 @@ class Rebalancer():
 
             value_current_symbol_total_capitalization = portfolio.positions[symbol].market_value_usd
 
-            if total_capital != 0: #just so my type checker shuts up
-                percentage_current_symbol = value_current_symbol_total_capitalization / total_capital
-            else:
-                raise ValueError("total capital cannot be zero")
 
-            
-            delta_percentage = target_percentage_of_this_symbol - percentage_current_symbol
-            delta_in_value = delta_percentage * total_capital
+            target_capital_current_symbol = target_percentage_of_this_symbol * total_capital
+            delta_in_value = target_capital_current_symbol - value_current_symbol_total_capitalization
 
 
             if delta_in_value < 0:
