@@ -33,14 +33,14 @@ def test_unsupported_asset_raises():
     mapper = AssetMapper()
 
     with pytest.raises(ValueError):
-        mapper.to_broker_symbol("sol-usd", "alpaca")
+        mapper.to_broker_symbol("fake-usd", "alpaca")
 
 
 def test_unsupported_symbol_raises():
     mapper = AssetMapper()
 
     with pytest.raises(ValueError):
-        mapper.to_internal_asset("SOL/USD", "alpaca")
+        mapper.to_internal_asset("FAKE/USD", "alpaca")
 
 
 def test_missing_file_raises(tmp_path):
