@@ -9,9 +9,11 @@ from alpaca.trading.models import Position as AlpacaPosition
 from datetime import datetime,timezone
 from alpaca.trading.models import TradeAccount
 from alpaca.common.exceptions import APIError
-
-
-
+from core.models.order import Order
+from alpaca.trading.enums import OrderSide as AlpacaOrderSide
+from alpaca.trading.enums import TimeInForce
+from alpaca.trading.requests import MarketOrderRequest
+from config.enums import OrderSide
 class AlpacaBroker(BaseBroker):
     def __init__(self,strategy_config:StrategyConfig,asset_mapper:AssetMapper):
         self.strategy_config = strategy_config
@@ -64,3 +66,48 @@ class AlpacaBroker(BaseBroker):
         
         except (APIError, ValueError,TypeError) as error:
             raise BrokerError("failed to get the alpaca portfolio") from error
+
+
+    
+    def submit_order(self,order:Order)->None:
+        symbol = self.asset_mapper.to_broker_symbol(order.asset,"alpaca")
+
+        if order.close_position == True:
+            self.trading_client.close_position(symbol)
+            return 
+
+        
+        if order.side == OrderSide.BUY:
+            alpaca_side = AlpacaOrderSide.BUY
+        else:
+            alpaca_side = AlpacaOrderSide.SELL
+
+
+        
+        request = MarketOrderRequest(
+                symbol=symbol,
+                notional=round(order.notional,2),
+                side=alpaca_side,
+                time_in_force=TimeInForce.GTC
+                )
+
+        self.trading_client.submit_order(request)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
