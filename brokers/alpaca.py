@@ -40,6 +40,7 @@ class AlpacaBroker(BaseBroker):
             for position in all_positions:
                 if not isinstance(position,AlpacaPosition): #type checker complains,get_all_positions can give object RawData which fails when accessing attributes
                     continue
+                position.symbol = self.convert_from_no_slash(position.symbol)
                 asset_id = self.asset_mapper.to_internal_asset(position.symbol,self.strategy_config.broker)
                 
                 #position can give back market_value = None, which will fail on Decimal
@@ -79,6 +80,9 @@ class AlpacaBroker(BaseBroker):
         symbol = self.asset_mapper.to_broker_symbol(order.asset,"alpaca")
 
         if order.close_position == True:
+            s = symbol[:-4]
+            e = symbol[-3:] #taking out the slash
+            symbol = s + e
             self.trading_client.close_position(symbol)
             return 
 
@@ -123,21 +127,26 @@ class AlpacaBroker(BaseBroker):
         try:
             symbols = []
             for asset_id in asset_ids:
-                symbols.append(self.asset_mapper.to_broker_symbol(asset_id,"broker"))
-            request = CryptoLatestTradeRequest(symbol_or_symbols=asset_ids)
+                symbols.append(self.asset_mapper.to_broker_symbol(asset_id,"alpaca"))
+            request = CryptoLatestTradeRequest(symbol_or_symbols=symbols)
             
             latest_trades = self.historical_client.get_crypto_latest_trade(request)
             
             prices = {}
-            for symbol , trade in latest_trades:
+            for symbol , trade in latest_trades.items():
                 symbol = self.asset_mapper.to_internal_asset(symbol,"alpaca")
-                prices[symbol] = Decimal(str(trade))
+                prices[symbol] = Decimal(str(trade.price))
             
             return prices
         except (APIError,ValueError,TypeError) as error:
             raise BrokerError("Could not get latest prices from alpaca") from error
 
 
+    def convert_from_no_slash(self,symbol:str)->str:
+        usd = symbol[-3:]
+        asset = symbol[:-3]
+        final = asset + "/" +usd
+        return final
 
 
 
