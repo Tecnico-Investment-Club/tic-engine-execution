@@ -11,7 +11,7 @@ class BaseBroker(ABC):
 
 
     @abstractmethod
-    def submit_orders(self,orders:list[Order])->list[Order]: #so we receive info on what went right
+    def submit_orders(self,orders:list[Order])->list[Order] | None: #so we receive info on what went right
         pass
 
     

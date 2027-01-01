@@ -14,6 +14,10 @@ from alpaca.trading.enums import OrderSide as AlpacaOrderSide
 from alpaca.trading.enums import TimeInForce
 from alpaca.trading.requests import MarketOrderRequest
 from config.enums import OrderSide
+from alpaca.data.historical import CryptoHistoricalDataClient
+from alpaca.data.requests import CryptoLatestTradeRequest
+
+
 class AlpacaBroker(BaseBroker):
     def __init__(self,strategy_config:StrategyConfig,asset_mapper:AssetMapper):
         self.strategy_config = strategy_config
@@ -22,7 +26,9 @@ class AlpacaBroker(BaseBroker):
                                             secret_key=self.strategy_config.api_secret,
                                             paper=self.strategy_config.is_paper)
 
-        
+        self.historical_client = CryptoHistoricalDataClient(api_key=self.strategy_config.api_key,
+                                                            secret_key=self.strategy_config.api_secret,
+                                                            )        
     
 
     def get_portfolio(self)->Portfolio:
@@ -95,12 +101,41 @@ class AlpacaBroker(BaseBroker):
 
 
 
+    def submit_orders(self,orders:list[Order])->list[Order] |None: #the failed ones
+        failed_orders = []
+        for order in orders:
+            try:
+                self.submit_order(order)
+            except (APIError,ValueError,TypeError,BrokerError):
+                failed_orders.append(order)
+        return failed_orders
+
+
+    def cancel_open_orders(self) -> None:
+        try:
+            cancel_answer = self.trading_client.cancel_orders()
+        except (APIError,ValueError,TypeError,BrokerError) as error:
+            raise BrokerError(f"failed to cancel orders in alpaca") from error
 
 
 
-
-
-
+    def get_current_prices(self, asset_ids: list[str]) -> dict[str, Decimal]:
+        try:
+            symbols = []
+            for asset_id in asset_ids:
+                symbols.append(self.asset_mapper.to_broker_symbol(asset_id,"broker"))
+            request = CryptoLatestTradeRequest(symbol_or_symbols=asset_ids)
+            
+            latest_trades = self.historical_client.get_crypto_latest_trade(request)
+            
+            prices = {}
+            for symbol , trade in latest_trades:
+                symbol = self.asset_mapper.to_internal_asset(symbol,"alpaca")
+                prices[symbol] = Decimal(str(trade))
+            
+            return prices
+        except (APIError,ValueError,TypeError) as error:
+            raise BrokerError("Could not get latest prices from alpaca") from error
 
 
 
